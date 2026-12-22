@@ -1,33 +1,11 @@
 [
-  {
-    "start": 0,
-    "end": 5.1,
-    "visual": "Real draft detail"
-  },
-  {
-    "start": 5.1,
-    "end": 13.3,
-    "visual": "Actual interactive composer and simulated send"
-  },
-  {
-    "start": 13.3,
-    "end": 22,
-    "visual": "Actual review dialog"
-  },
-  {
-    "start": 22,
-    "end": 28,
-    "visual": "Corrected draft and simulated send result"
-  },
-  {
-    "start": 28,
-    "end": 37.2,
-    "visual": "Supported platforms and local processing"
-  },
-  {
-    "start": 37.2,
-    "end": 44,
-    "visual": "Product link"
-  }
+  {"start":0,"end":8.57,"visual":"Continuous composer reveal; type unfinished fictional draft"},
+  {"start":8.57,"end":12.86,"visual":"Simulate send; review opens on a beat break"},
+  {"start":12.86,"end":17.14,"visual":"Two review findings; choose return to draft"},
+  {"start":17.14,"end":27.86,"visual":"Select and type corrected name and link"},
+  {"start":27.86,"end":32.14,"visual":"Clean simulated retry and confirmation"},
+  {"start":32.14,"end":42.86,"visual":"Illustrated chat example and unfinished-link review"},
+  {"start":42.86,"end":51.43,"visual":"Local-first privacy promise and product value"},
+  {"start":51.43,"end":55.71,"visual":"Brand and interactive demo link"}
 ]
 

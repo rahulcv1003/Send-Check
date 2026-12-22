@@ -71,10 +71,11 @@ internal static class Verify
         return bytes;
     }
 
+    private static int VideoWidth=1280, VideoHeight=720;
     private static void Still(byte[] frame, string path)
     {
-        const int w = 1280, h = 720;
-        int stride=0,padded=0; foreach(int candidate in new[]{1280,1344,1536,2048}) { foreach(int height in new[]{720,736,768}) { if(frame.Length==candidate*height*3/2){stride=candidate;padded=height;break;} } if(stride!=0) break; } if(stride==0) throw new InvalidDataException("Unexpected decoded NV12 geometry: "+frame.Length+" bytes"); Console.WriteLine("Decoded NV12 buffer {0}x{1}; extracting visible {2}x{3}",stride,padded,w,h);
+        int w = VideoWidth, h = VideoHeight;
+        int stride=0,padded=0; foreach(int candidate in new[]{w,w+64,w+128,2048,2560}) { foreach(int height in new[]{h,(h+15)/16*16,(h+31)/32*32,(h+63)/64*64,(h+127)/128*128}) { if(frame.Length==candidate*height*3/2){stride=candidate;padded=height;break;} } if(stride!=0) break; } if(stride==0) throw new InvalidDataException("Unexpected decoded NV12 geometry: "+frame.Length+" bytes"); Console.WriteLine("Decoded NV12 buffer {0}x{1}; extracting visible {2}x{3}",stride,padded,w,h);
         using (var image = new Bitmap(w, h, PixelFormat.Format24bppRgb))
         {
             var bits = image.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
@@ -105,7 +106,7 @@ internal static class Verify
         {
             const int video = -4, audio = -3;
             IntPtr reader = Open(args[0], video, "73646976-0000-0010-8000-00aa00389b71", "3231564e-0000-0010-8000-00aa00389b71");
-            var targets = args.Length > 1 ? new[] { 1 } : new[] { 2, 10, 18, 24, 29, 35, 42 };
+            bool hd=Array.IndexOf(args,"--1080")>=0; if(hd){VideoWidth=1920;VideoHeight=1080;} var targets = hd ? new[] { 2, 7, 11, 15, 20, 25, 30, 35, 40, 47, 53 } : args.Length > 1 ? new[] { 1 } : new[] { 2, 10, 18, 24, 29, 35, 42 };
             int index = 0, frames = 0;
             long time, last = 0;
             byte[] bytes;
@@ -120,7 +121,7 @@ internal static class Verify
                 }
             }
             Marshal.Release(reader);
-            if (index != targets.Length || (args.Length == 1 && frames < 1320)) throw new InvalidDataException("Video is incomplete");
+            if (index != targets.Length || (hd && frames < 1670) || (args.Length == 1 && frames < 1320)) throw new InvalidDataException("Video is incomplete");
             Console.WriteLine("Decoded {0} frames, last at {1:0.00}s", frames, last / 10000000.0);
             reader = Open(args[0], audio, "73647561-0000-0010-8000-00aa00389b71", "00000001-0000-0010-8000-00aa00389b71");
             int peak = 0, count = 0; long audioLast=0;

@@ -4,11 +4,11 @@ Catch unfinished template fields and drafting instructions before sending a mess
 
 ## Product film and case study
 
-[![Watch the 44-second narrated Placeholder Guard product film](https://rahulcv1003.github.io/placeholder-guard/product-demo-cover.png?v=2)](https://rahulcv1003.github.io/placeholder-guard/#film)
+[![Watch the 56-second music-led Placeholder Guard product film](https://rahulcv1003.github.io/placeholder-guard/product-demo-cover.png?v=3)](https://rahulcv1003.github.io/placeholder-guard/#film)
 
-**[Explore the product case study](https://rahulcv1003.github.io/placeholder-guard/)** | [Watch or download the video](https://rahulcv1003.github.io/placeholder-guard/product-demo.mp4?v=2) | [Try the interactive check](https://rahulcv1003.github.io/placeholder-guard/#demo)
+**[Explore the product case study](https://rahulcv1003.github.io/placeholder-guard/)** | [Watch or download the video](https://rahulcv1003.github.io/placeholder-guard/product-demo.mp4?v=3) | [Try the interactive check](https://rahulcv1003.github.io/placeholder-guard/#demo)
 
-The standalone page explains the problem, target use cases, product decisions and trade-offs, platform coverage, validation and installation. The 44-second video shows the working interactive detector and review UI with fictional drafts, an edited neural English voiceover and optional captions.
+The standalone page explains the problem, target use cases, product decisions and trade-offs, platform coverage, validation and installation. The 56-second launch film illustrates the review and correction flow with fictional drafts, continuous motion graphics, an original funk instrumental and no narration. The interactive demo separately runs the actual detector and review UI; the film does not transmit messages.
 
 ## Try it
 
