@@ -2,6 +2,14 @@
 
 Catch unfinished template fields and drafting instructions before sending a message. Placeholder Guard is a lightweight, local-first Chrome Manifest V3 extension. This repository contains the v1.1.0 experimental candidate, not a Chrome Web Store release.
 
+## Product film and case study
+
+[![Watch the 44-second narrated Placeholder Guard product film](https://rahulcv1003.github.io/placeholder-guard/product-demo-cover.png)](https://rahulcv1003.github.io/placeholder-guard/#film)
+
+**[Explore the product case study](https://rahulcv1003.github.io/placeholder-guard/)** | [Watch or download the video](https://rahulcv1003.github.io/placeholder-guard/product-demo.mp4) | [Try the interactive check](https://rahulcv1003.github.io/placeholder-guard/#demo)
+
+The standalone page explains the problem, target use cases, product decisions and trade-offs, platform coverage, validation and installation. The video uses fictional content and a neural English narration.
+
 ## Try it
 
 - **[Try the live interactive demo](https://rahulcv1003.github.io/placeholder-guard/)**, or run `npm run build:demo`, then serve `dist/demo` with a local static server or open its index.html. The interactive demonstration uses the actual detector and review dialog on fictional messages; no messages are sent.
@@ -50,3 +58,4 @@ See [validation](docs/validation.md), [privacy](PRIVACY.md), and [changelog](CHA
 - `scripts`: reproducible demo and package build
 
 The public demo is deployed from the static `gh-pages` branch, independently of runtime releases. Update it from `npm run build:demo`; the CI checks build the demo and extension package.
+
