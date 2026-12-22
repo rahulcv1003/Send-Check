@@ -4,8 +4,8 @@ Catch unfinished template fields and drafting instructions before sending a mess
 
 ## Try it
 
-- Run `npm run build:demo`, then serve `dist/demo` with a local static server or open its index.html. The interactive demonstration uses the actual detector and review dialog on fictional messages; no messages are sent.
-- Install from source: open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the repository (or `dist/extension` after packaging). Open Settings and opt in to an experimental site.
+- **[Try the live interactive demo](https://rahulcv1003.github.io/placeholder-guard/)**, or run `npm run build:demo`, then serve `dist/demo` with a local static server or open its index.html. The interactive demonstration uses the actual detector and review dialog on fictional messages; no messages are sent.
+- Install from source: open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the repository (or `dist/extension` after packaging). Open the extension popup on Gmail or WhatsApp Web, tick **Enable experimental checks here**, and refresh the page. Repeat separately for every Chrome profile; Paused means no protection.
 - In an eligible composer, try `Hi [NAME], please see [LINK].` Review the findings, fix the draft, or explicitly authorize one unchanged native retry.
 
 ## What's different
@@ -20,8 +20,8 @@ Catch unfinished template fields and drafting instructions before sending a mess
 
 | Platform | Candidate scope | Verification |
 |---|---|---|
-| Gmail | English compose dialog; subject/body; Send click and Ctrl/Cmd+Enter candidates | Experimental, opt-in; live click QA failed; retest pending |
-| WhatsApp Web | Main text footer; Send click and Enter candidates | Experimental, opt-in; live click QA failed; retest pending |
+| Gmail | English compose dialog; subject/body; Send click and Ctrl/Cmd+Enter candidates | Experimental, opt-in; live click, Ctrl+Enter, correction and shortcut retry passed |
+| WhatsApp Web | Main text footer; Send click and Enter candidates | Experimental, opt-in; live click, Enter, correction and shortcut retry passed |
 | Zoho Mail, other sites | None | Removed broad fallback |
 | Scheduled sends, inline replies, media, programmatic actions | None promised | Unverified |
 
@@ -48,3 +48,5 @@ See [validation](docs/validation.md), [privacy](PRIVACY.md), and [changelog](CHA
 - `tests`: regression and package validation
 - `docs`: standalone demo source and evidence
 - `scripts`: reproducible demo and package build
+
+The public demo is deployed from the static `gh-pages` branch, independently of runtime releases. Update it from `npm run build:demo`; the CI checks build the demo and extension package.

@@ -8,7 +8,7 @@
 - Accessible dialog, local preferences and truthful experimental status.
 - Regression tests, manifest validation, reproducible package and standalone interactive demo.
 
-Live platform validation, distribution, wider checks and video evidence remain release gates.
+Live enabled-profile click, keyboard, correction and native retry verified on Gmail and WhatsApp Web. Wider checks, distribution and video evidence remain outstanding.
 
 ## 1.0
 

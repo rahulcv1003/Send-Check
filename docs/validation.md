@@ -4,14 +4,14 @@ Baseline: local 6780f94; reviewed GitHub master 24d8103 (README-only difference)
 
 ## Scope
 
-Synthetic detector, settings, permit-state and manifest tests. The demo uses the same detector and review UI; it deliberately does not simulate live Gmail or WhatsApp DOM behavior. Two explicitly authorized, fictional self-addressed sends were attempted after the initial synthetic tests. Both proceeded without a warning.
+44 synthetic detector cases, 15 adapter assertions, settings, permit-state and manifest tests. The demo uses the same detector and review UI; it does not reproduce live Gmail or WhatsApp DOM behavior. Controlled live QA used fictional drafts sent only to the signed-in user or WhatsApp self-chat.
 
 ## Live platform checklist
 
 | Platform | Scenario | Status |
 |---|---|---|
-| Gmail | compose, replies, multiple drafts, subject, click, shortcut, schedule, retry | Failed: click sent a fictional draft containing [NAME] and [LINK]; other paths unverified |
-| WhatsApp Web | text composer, Enter, Shift+Enter, emoji, quotes, search, retry | Failed: click sent a fictional self-chat draft containing [NAME]; other paths unverified |
+| Gmail | compose, replies, multiple drafts, subject, click, shortcut, schedule, retry | Passed: compose click, subject/body findings, exact subject selection, corrected click send, Ctrl+Enter block and explicit shortcut retry. Other paths unverified. |
+| WhatsApp Web | text composer, Enter, Shift+Enter, emoji, quotes, search, retry | Passed: text composer click, Enter block, corrected Enter send, explicit Enter retry. Find focused the composer; exact rich-text selection not confirmed. Other paths unverified. |
 | Zoho / generic | broad scanning/interception | Disabled |
 
 ## Known limitations
@@ -32,7 +32,7 @@ Run `npm test`, `npm run benchmark`, `npm run build:demo` and `npm run package`.
 
 - Node v24.11.1 / Windows / Intel Core i5-1334U. Detector and review tests, adapter doubles, manifest/syntax validation, demo build and ZIP packaging run locally.
 - First benchmark (100 timed scans per size, 10 warmups): 2,000 characters p95 0.21 ms; 20,000 p95 4.26 ms; 50,000 p95 6.91 ms. Synthetic repeated text; excludes UI and browser overhead.
-- Browser automation attempted using isolated headless Chrome; its debugging endpoint refused the connection. No live screenshots, video, packaged-browser E2E, install/upgrade verification, screen-reader check or real site send verification was established. These remain explicit release gates.
+- Browser automation attempted using isolated headless Chrome; its debugging endpoint refused the connection. This initial headless attempt did not establish real-site verification. Subsequent live Chrome QA is documented below. Upgrade, screen-reader, broader coverage and video evidence remain outstanding.
 - Independent-style review of implementation: prioritize high-confidence overlaps over medium custom rules, expire/consume permits, invalidate on composer mutation and interaction outside the original action, refuse ambiguous contexts. No unrelated repo or portfolio changes.
 
 ## Live QA follow-up - December 22, 2026
@@ -40,4 +40,13 @@ Run `npm test`, `npm run benchmark`, `npm run build:demo` and `npm run package`.
 - Gmail and WhatsApp Web both exposed the expected compose roots, editors and Send controls. Gmail uses bidi control marks in the shortcut label; adapter normalization was added and regression tested.
 - Both authorized click tests sent without a warning. The installation, site-access and settings state in the exact browser profiles could not be independently confirmed. Do not infer the cause or claim live protection.
 - A follow-up change registers interception earlier, at window capture and document_start, and adds a generic unmatched-intent diagnostic without retaining message content. This change requires an extension reload and fresh page loads before retesting.
-- Release gate remains open. The local interactive demo is a simulation, not evidence that browser interception works.
+- At this stage the release gate was open. The standalone interactive demo is a simulation, not evidence that browser interception works.
+
+## Enabled-profile live retest - December 22, 2026
+
+- Earlier tests sent without warnings. A user-provided popup screenshot confirmed WhatsApp protection was paused in its separate Chrome profile. Both sites require explicit per-profile opt-in; earlier Gmail settings were not independently observed. After enabling, the following scenarios passed on live sites.
+- WhatsApp Web: Send click blocked a draft containing [NAME]; Find returned focus to composer (exact selection not confirmed), corrected text sent with Enter, Enter blocked [LINK], Send anyway followed by same keyboard action within the review window sent the unchanged fictional draft.
+- Gmail: Send click blocked subject [NAME] and body [LINK], Find selected exactly [NAME] in Subject, corrected click sent and appeared in inbox, Ctrl+Enter blocked [LINK], Send anyway followed by Ctrl+Enter sent unchanged draft and appeared in inbox.
+- Actual warning dialogs visually confirmed in both sites. No other recipients were contacted. No private screenshots are included in the repository.
+- Standalone Pages demo was separately verified: 3 high-confidence findings, exact selection, clean simulated send, Balanced reminder, Strict blocking, and simulated explicit retry.
+- Candidate scope: narrow opt-in text composers only. Not a guarantee of all send routes; wider scenarios, install/upgrade matrix, screen-reader checks and video still pending.
