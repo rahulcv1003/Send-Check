@@ -1,153 +1,55 @@
-/**
- * Core Placeholder Detection Logic
- * Can be used in both Content Script and Popup
- */
-class PlaceholderDetector {
-    constructor() {
-        this.defaultPatterns = [
-            // 1. Insert/Add Phrases
-            "insert your name", "insert your age", "insert phone number",
-            "insert email id", "insert your address",
-            "insert date here", "insert time here", "insert link here", "insert url here",
-            "insert details here", "insert title", "insert subject line", "insert amount",
-            "insert project id", "insert company name", "insert designation",
-            "insert reference number", "insert appropriate value",
-            "insert the correct information", "insert missing fields",
-
-            // 2. Replace/Update Phrases
-            "replace with your name", "replace with correct date", "replace the number",
-            "replace mobile number", "replace email address", "replace placeholders",
-            "replace this text", "replace template values", "replace this with actual data",
-            "replace as applicable", "replace dummy link", "replace your company details",
-            "update this before sending", "update values as needed", "update with final numbers",
-            "update link", "update mobile number", "update email", "update information",
-            "update this section", "update before sharing", "will update this", "needs update",
-            "replace contact number",
-
-            // 3. Edit/Modify Phrases
-            "edit as needed", "edit to match your situation", "edit according to context",
-            "edit this part", "modify accordingly", "modify the details",
-            "modify based on your requirements", "make necessary modifications",
-            "adapt this line", "customize the message", "personalize this section",
-            "rewrite this as appropriate", "adjust the wording", "adjust numbers as needed",
-            "tailor this message", "refine this for clarity",
-
-            // 4. Add Missing Information
-            "add your details", "add missing info", "add appropriate text here",
-            "add clarification", "add only if relevant", "add supporting documents",
-            "add notes here", "add comments here", "add further explanation",
-            "add context if necessary", "add your signature", "add attachments",
-            "write something meaningful here", "add a conclusion here", "call-to-action goes here",
-
-            // 5. Update Later / Status
-            "to be updated", "to be filled", "tbd", "tba", "lorem ipsum", "dummy text",
-            "xxx", "yyy",
-
-            // 6. AI Instructions
-            "feel free to adjust", "customize this section", "replace everything in brackets",
-            "insert the correct values", "add your project specifics",
-            "complete this before sending", "double-check this section", "ensure accuracy here",
-            "provide additional context", "fill the placeholders",
-            "swap this line with your own details",
-
-            // 7. Missing Data Warnings
-            "missing info", "missing field", "needs clarification", "provide more information",
-            "incomplete section", "not yet finalized", "awaiting your input",
-            "pending revision", "pending update", "pending approval", "not confirmed yet",
-
-            // 8. Reminders/Fixes
-            "check this before sending", "review and finalize", "double check details",
-            "cross-check numbers", "review content", "proofread before sending",
-            "verify accuracy", "validate information", "confirm details",
-            "ensure this is correct", "look over this section",
-            "fix this", "fix formatting", "fix grammar here", "correct this line",
-            "correct placeholders", "clean up this section", "rewrite this part",
-            "clarify this point", "enhance this", "improve wording",
-
-            // 9. Specific Hidden Items & Common Phrases
-            "your designation", "your role here", "insert relevant metrics",
-            "insert financial values", "choose one option", "select the right template",
-            "enter otp", "enter password",
-
-            // 10. Legacy / Original Patterns (Restored)
-            "update the link", "replace the mobile number", "replace mobile no",
-            "replace phone number", "update phone number", "replace email id",
-            "update email id", "update this later", "your name here",
-            "add subject here", "insert link", "insert url",
-            "insert name", "insert phone", "todo", "check this"
-        ];
-
-        // Case-insensitive regex patterns
-        this.regexPatterns = [
-            // Bracket placeholders: [INSERT TEXT], [NAME], [DATE], etc.
-            /\[.*(insert|update|add|fill|name|number|email|phone|date|time|location|company|title|role|signature).*\]/i,
-            // Generic bracket placeholder catch-all if necessary, but being specific is safer
-            /\[.*(text|here|me).*\]/i,
-
-            // Curly braces: {placeholder}, {your data}
-            /\{(placeholder|your data|custom field|.*)\}/i,
-
-            // Angle brackets: <YOUR NAME>, <TO BE FILLED>
-            /<(your name|your details|to be filled)>/i,
-
-            // Editorial "TK" (To Come)
-            /\bTK\b/
-        ];
-
-        this.customPatterns = [];
-    }
-
-    /**
-     * Load custom patterns from storage (async)
-     */
-    async loadSettings() {
-        if (typeof chrome !== 'undefined' && chrome.storage) {
-            try {
-                const result = await chrome.storage.sync.get(['customPhrases']);
-                if (result.customPhrases) {
-                    this.customPatterns = result.customPhrases.map(p => p.toLowerCase());
-                }
-            } catch (e) {
-                console.error("Failed to load settings", e);
-            }
+/* Deterministic scanner: original UTF-16 offsets, no DOM, storage or network. */
+(function (root) {
+  'use strict';
+  const MAX_TEXT = 50000, MAX_FINDINGS = 200;
+  const fields = 'name|first name|last name|full name|recipient|recipient name|customer|customer name|your name|company|company name|organization|email|email address|phone|phone number|mobile|address|date|time|location|title|role|designation|signature|subject|amount|price|number|reference|reference number|project|project id|link|url|file|attachment|details|description|placeholder|custom field|your data|insert here|insert text|to be filled';
+  const known = new Set(fields.split('|'));
+  const normal = s => s.trim().toLowerCase().replace(/[_\s-]+/g, ' ');
+  const escape = s => s.replace(/[.*+?^{}$()|[\]\\]/g, '\\$&');
+  const rules = [
+    { id:'template.token', category:'template', severity:'high', re:/\{\{([^{}\r\n]{1,64})\}\}|\[([^\[\]\r\n]{1,64})\]|<([^<>\r\n]{1,64})>|\{([^{}\r\n]{1,64})\}/gu, test:m=>known.has(normal(m[1]||m[2]||m[3]||m[4])) || (m[1] && /^[a-z][\w-]{0,63}$/i.test(m[1])), explanation:'Replace this template field.' },
+    { id:'instruction.explicit', category:'instruction', severity:'high', re:/\b(?:insert (?:your )?(?:name|date|time|link|url|amount|details|company name|email|phone number) here|add (?:details|your name|appropriate text|subject) here|replace (?:this text|everything in brackets)|fill (?:in )?the placeholders)\b/giu, explanation:'Complete this drafting instruction.' },
+    { id:'instruction.ambiguous',category:'instruction',severity:'medium',re:/\b(?:insert (?:your )?(?:name|link|url|date|email|phone number)|replace with (?:your name|correct date)|update this before sending|lorem ipsum|dummy text)\b/giu, explanation:'Check whether this is an intentional instruction.' },
+    { id:'unfinished.marker',category:'unfinished',severity:'medium',re:/\b(?:TBD|TBC|TODO|TBA)\b/giu, explanation:'Check this unfinished marker.' },
+    { id:'unfinished.blank',category:'unfinished',severity:'medium',re:/_{3,}/gu,explanation:'Check this blank value.' }
+  ];
+  function literals(list) {
+    return [...new Set((Array.isArray(list)?list:[]).filter(x=>typeof x==='string').map(x=>x.trim()).filter(x=>x.length>=2&&x.length<=100).map(x=>x.toLowerCase()))].slice(0,50);
+  }
+  function codeRanges(text) {
+    return [...text.matchAll(/(^|\n)[ \t]*\x60{3}[^\n]*\n[\s\S]*?(?:\n[ \t]*\x60{3}(?=\n|$)|$)|\x60[^\x60\n]+\x60/g)].map(m=>[m.index,m.index+m[0].length]);
+  }
+  function scan(draft, settings={}) {
+    const findings=[]; let partial=false;
+    const custom=literals(settings.customPhrases), ignore=new Set(literals(settings.ignorePhrases));
+    const customRules=custom.map(s=>({id:'custom.literal',category:'custom',severity:settings.customSeverity==='high'?'high':'medium',re:new RegExp('(?<![\\p{L}\\p{N}_])'+escape(s)+'(?![\\p{L}\\p{N}_])','giu'),explanation:'Matches your personal rule.'}));
+    for(const field of ['subject','body']) {
+      const source=typeof draft?.[field]==='string'?draft[field]:'';
+      if(source.length>MAX_TEXT) partial=true;
+      const text=source.slice(0,MAX_TEXT), excluded=codeRanges(text), candidates=[];
+      for(const rule of [...rules,...customRules]) {
+        for(const m of text.matchAll(rule.re)) {
+          const start=m.index,end=start+m[0].length;
+          if(rule.test&&!rule.test(m)) continue;
+          if(ignore.has(m[0].toLowerCase())||excluded.some(([a,b])=>start>=a&&end<=b)) continue;
+          candidates.push({ruleId:rule.id,category:rule.category,severity:rule.severity,field,start,end,text:m[0],explanation:rule.explanation});
+          if(candidates.length>=MAX_FINDINGS*4){partial=true;break;}
         }
+        if(candidates.length>=MAX_FINDINGS*4) break;
+      }
+      candidates.sort((a,b)=>(a.severity===b.severity?0:a.severity==='high'?-1:1) || (b.end-b.start)-(a.end-a.start) || a.start-b.start);
+      const selected=[];
+      for(const item of candidates) {
+        if(selected.some(x=>x.start<item.end&&item.start<x.end)) continue;
+        selected.push(item);
+      }
+      findings.push(...selected.sort((a,b)=>a.start-b.start));
     }
-
-    /**
-     * Check text for placeholders
-     * @param {string} text 
-     * @returns {string[]} List of matched placeholders
-     */
-    check(text) {
-        if (!text || text.length < 5) return [];
-
-        const lowerText = text.toLowerCase();
-        const matches = new Set();
-
-        // Check simple patterns
-        const allSimplePatterns = [...this.defaultPatterns, ...this.customPatterns];
-        for (const pattern of allSimplePatterns) {
-            if (lowerText.includes(pattern)) {
-                matches.add(pattern);
-            }
-        }
-
-        // Check regex patterns
-        for (const regex of this.regexPatterns) {
-            const match = text.match(regex);
-            if (match) {
-                matches.add(match[0]); // Add the actual matched text
-            }
-        }
-
-        return Array.from(matches);
-    }
-}
-
-// Export for node testing if module is defined
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { PlaceholderDetector };
-} else {
-    // Make available globally for content script
-    window.PlaceholderDetector = PlaceholderDetector;
-}
+    if(findings.length>MAX_FINDINGS) partial=true;
+    if(partial&&findings.length>MAX_FINDINGS){const high=findings.filter(f=>f.severity==='high'),medium=findings.filter(f=>f.severity!=='high');const kept=new Set([...high,...medium].slice(0,MAX_FINDINGS));return {findings:findings.filter(f=>kept.has(f)),partial};}
+    return {findings,partial};
+  }
+  function blocks(result,settings={}) { return result.findings.some(f=>f.severity==='high'||settings.mode==='strict'); }
+  const api={scan,blocks,literals,MAX_TEXT,MAX_FINDINGS};
+  if(typeof module!=='undefined'&&module.exports) module.exports=api; else root.PGDetector=api;
+})(globalThis);

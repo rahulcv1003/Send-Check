@@ -1,18 +1,50 @@
 # Placeholder Guard
 
-A Chrome extension that catches unfinished placeholders like “insert link” before you send an email or chat message. It is designed for Gmail, Zoho Mail, and WhatsApp Web, with support for some other web forms.
-
-## Install from source
-
-1. On this repository, choose **Code → Download ZIP** and extract it.
-2. In Chrome, open `chrome://extensions` and enable **Developer mode**.
-3. Choose **Load unpacked** and select the extracted folder containing `manifest.json`.
-4. Refresh the tab you want to use.
+Catch unfinished template fields and drafting instructions before sending a message. Placeholder Guard is a lightweight, local-first Chrome Manifest V3 extension. This repository contains the v1.1.0 experimental candidate, not a Chrome Web Store release.
 
 ## Try it
 
-Type “insert link” in a new draft and click **Send**. When the warning appears, choose **Edit** to fix the draft. **Send Anyway** is available when the wording is intentional. Use the extension options to add phrases or patterns you want it to catch.
+- Run `npm run build:demo`, then serve `dist/demo` with a local static server or open its index.html. The interactive demonstration uses the actual detector and review dialog on fictional messages; no messages are sent.
+- Install from source: open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the repository (or `dist/extension` after packaging). Open Settings and opt in to an experimental site.
+- In an eligible composer, try `Hi [NAME], please see [LINK].` Review the findings, fix the draft, or explicitly authorize one unchanged native retry.
 
-## How it works
+## What's different
 
-A content script checks supported message fields for common phrases, bracketed placeholders, and custom patterns. Matching runs in the browser. The manifest requests access across sites for generic form detection. Compatibility depends on how each page implements its compose field and send action.
+- Structured findings with confidence, field, original character ranges and explanation.
+- Balanced mode pauses high-confidence findings; Strict also pauses medium confidence.
+- Narrow, compose-scoped interception, exact-draft retry authorization, no automatic sending.
+- Local custom literals and exact ignore rules, live preferences, safe accessible review dialog.
+- No broad page/iframe scanning, arbitrary HTML rendering, draft storage, telemetry or backend.
+
+## Compatibility
+
+| Platform | Candidate scope | Verification |
+|---|---|---|
+| Gmail | English compose dialog; subject/body; Send click and Ctrl/Cmd+Enter candidates | Experimental, opt-in; live testing pending |
+| WhatsApp Web | Main text footer; Send click and Enter candidates | Experimental, opt-in; live testing pending |
+| Zoho Mail, other sites | None | Removed broad fallback |
+| Scheduled sends, inline replies, media, programmatic actions | None promised | Unverified |
+
+The extension fails open if it cannot identify a unique eligible composer. It cannot guarantee interception of all send paths. Medium reminders may be shown after a native send has proceeded. Quoted/signature exclusion is limited to recognized structures; complex formatted text may focus the field without selecting the exact occurrence.
+
+## Develop and validate
+
+Node.js 24 recommended; no runtime dependencies.
+
+```sh
+npm test
+npm run benchmark
+npm run build:demo
+npm run package
+```
+
+See [validation](docs/validation.md), [privacy](PRIVACY.md), and [changelog](CHANGELOG.md). The ZIP includes only extension runtime files. Report bugs using fictional drafts, not private messages.
+
+## Repository
+
+- `src/core`: detector, settings, single-use retry state
+- `src/content`: adapters, interception, review UI
+- `src/options`, `src/popup`: preferences and status
+- `tests`: regression and package validation
+- `docs`: standalone demo source and evidence
+- `scripts`: reproducible demo and package build

@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const {ReviewPermit}=require('../src/core/review');
+const S=require('../src/core/settings');
+let now=0;const p=new ReviewPermit(()=>now),ctx={root:{},editor:{},subject:null,action:{},route:'a'},draft={body:'[NAME]',subject:''};
+function issue(){p.issue(ctx,draft,'click');}
+issue();assert.equal(p.consume(ctx,draft,'click'),true);assert.equal(p.consume(ctx,draft,'click'),false);
+issue();assert.equal(p.consume({...ctx,root:{}},draft,'click'),false);
+issue();assert.equal(p.consume(ctx,{...draft,body:'[LINK]'},'click'),false);
+issue();assert.equal(p.consume(ctx,draft,'shortcut'),false);
+issue();assert.equal(p.consume({...ctx,route:'b'},draft,'click'),false);
+issue();assert.equal(p.consume({...ctx,editor:{}},draft,'click'),false);
+issue();assert.equal(p.consume({...ctx,action:{}},draft,'click'),false);
+issue();p.clear();assert.equal(p.consume(ctx,draft,'click'),false);
+issue();now=15001;assert.equal(p.consume(ctx,draft,'click'),false);
+assert.equal(S.site('https://mail.google.com/mail/u/0'), 'gmail');
+assert.equal(S.site('https://web.whatsapp.com/'), 'whatsapp');
+for(const x of ['https://mail.google.com.evil.test','http://mail.google.com','https://mail.zoho.com','about:blank'])assert.equal(S.site(x),null);
+assert.deepEqual(S.normalize({customPhrases:[' Test ','test','a',5]}).customPhrases,['test']);
+assert.equal(S.defaults().sites.gmail,false);
+(async()=>{let local={},sync={customPhrases:['legacy phrase']};const storage={local:{get:async k=>({[k]:local[k]}),set:async obj=>Object.assign(local,obj)},sync:{get:async k=>({[k]:sync[k]})}};assert.deepEqual((await S.load(storage)).customPhrases,['legacy phrase']);await S.save({...S.defaults(),customPhrases:['new phrase']},storage);assert.deepEqual((await S.load(storage)).customPhrases,['new phrase']);assert.deepEqual(sync.customPhrases,['legacy phrase']);console.log('Review permit, origin and settings tests passed.');})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,260 +1,32 @@
-/**
- * UI Manager for Placeholder Guard
- * Handles non-blocking Toasts and blocking Modals
- */
-class PlaceholderUI {
-  constructor() {
-    this.rootId = 'placeholder-guard-root';
-    this.shadowRoot = null;
-    this.ensureRoot();
-  }
-
-  ensureRoot() {
-    let host = document.getElementById(this.rootId);
-    if (!host) {
-      host = document.createElement('div');
-      host.id = this.rootId;
-      host.style.position = 'fixed';
-      host.style.top = '0';
-      host.style.left = '0';
-      host.style.zIndex = '2147483647'; // Max z-index
-      host.style.pointerEvents = 'none'; // Let clicks pass through container
-      document.body.appendChild(host);
-      this.shadowRoot = host.attachShadow({ mode: 'open' });
-      this.injectStyles();
-    } else {
-      this.shadowRoot = host.shadowRoot;
+(function(root){
+  'use strict';
+  const css=`
+    :host{all:initial;color-scheme:light dark;font:14px/1.5 system-ui,sans-serif}
+    dialog{box-sizing:border-box;width:min(460px,calc(100vw - 28px));max-height:85vh;overflow:auto;padding:24px;border:1px solid #cbd5e1;border-radius:18px;background:#fff;color:#14243a;box-shadow:0 20px 70px #0005}
+    dialog::backdrop{background:#11213795} h2{font-size:22px;line-height:1.2;margin:0 0 8px} p{margin:0 0 16px;color:#526178}
+    ul{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px} li{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #dce2ea;border-radius:9px;padding:10px}
+    .detail{min-width:0} small{display:block;color:#526178} code{display:block;overflow-wrap:anywhere;color:#9a3412;font-size:14px;font-weight:650}
+    button{font:inherit;font-weight:650;cursor:pointer;border:1px solid #b9c2d1;border-radius:8px;padding:8px 12px;background:#fff;color:#22354f} button:focus-visible{outline:3px solid #4c8bfa;outline-offset:2px}
+    .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px;margin-top:20px}.primary{background:#193b66;color:white;border-color:#193b66}.notice{position:fixed;bottom:18px;right:18px;z-index:2147483647;max-width:min(350px,calc(100vw - 36px));padding:12px 16px;border:1px solid #aab9c9;background:#fff;color:#14243a;border-radius:10px;box-shadow:0 8px 30px #0003;pointer-events:none}
+    @media(prefers-color-scheme:dark){dialog,.notice,button{background:#172235;color:#edf3fc;border-color:#526178}p,small{color:#bbc8db}li{border-color:#526178}code{color:#ffbd89}.primary{background:#b9d5ff;color:#10233e}}
+  `;
+  class ReviewUI{
+    constructor(doc=document){this.doc=doc;this.host=null;this.modal=null;this.timer=null;}
+    ensure(){if(this.host?.isConnected)return;this.host=this.doc.createElement('div');this.host.style.cssText='position:fixed;z-index:2147483647;inset:0;pointer-events:none';this.shadow=this.host.attachShadow({mode:'closed'});const style=this.doc.createElement('style');style.textContent=css;this.shadow.append(style);this.doc.body.append(this.host);}
+    owns(event){return this.host&&event.composedPath().includes(this.host);}
+    node(tag,text,cls){const n=this.doc.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+    close(){if(this.modal){this.modal.close();this.modal.remove();this.modal=null;}}
+    notice(text){this.ensure();clearTimeout(this.timer);this.shadow.querySelector('.notice')?.remove();const n=this.node('div',text,'notice');n.setAttribute('role','status');this.shadow.append(n);this.timer=setTimeout(()=>n.remove(),5000);}
+    show(result,{review,override,find}){
+      this.ensure();this.close();this.shadow.querySelector('.notice')?.remove();
+      const d=this.node('dialog');d.style.pointerEvents='auto';d.setAttribute('aria-labelledby','pg-title');d.setAttribute('aria-describedby','pg-desc');
+      const title=this.node('h2','Review before sending');title.id='pg-title';
+      const desc=this.node('p',result.findings.length+' item'+(result.findings.length===1?'':'s')+' to review'+(result.partial?' • partial check; some text was not scanned.':'.'));desc.id='pg-desc';
+      const list=this.node('ul');for(const f of result.findings){const li=this.node('li'),detail=this.node('div',undefined,'detail');detail.append(this.node('small',f.field==='subject'?'Subject':'Message'),this.node('code',f.text),this.node('small',f.explanation));const b=this.node('button','Find');b.type='button';b.setAttribute('aria-label','Find '+f.text+' in '+f.field);b.addEventListener('click',()=>{this.close();find(f);});li.append(detail,b);list.append(li);}
+      const actions=this.node('div',undefined,'actions'),skip=this.node('button','Send anyway'),edit=this.node('button','Review message','primary');skip.type=edit.type='button';
+      skip.addEventListener('click',()=>{this.close();override();});edit.addEventListener('click',()=>{this.close();review();});d.addEventListener('cancel',e=>{e.preventDefault();this.close();review();});
+      actions.append(skip,edit);d.append(title,desc,list,actions);this.shadow.append(d);this.modal=d;d.showModal();edit.focus();
     }
   }
-
-  injectStyles() {
-    const style = document.createElement('style');
-    style.textContent = `
-      .pg-toast {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background: #fff;
-        border-left: 5px solid #ffcc00;
-        padding: 12px 20px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        border-radius: 4px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        font-size: 14px;
-        color: #333;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        pointer-events: auto;
-        opacity: 0;
-        transform: translateY(10px);
-        transition: opacity 0.3s, transform 0.3s;
-        z-index: 10000;
-      }
-      .pg-toast.visible {
-        opacity: 1;
-        transform: translateY(0);
-      }
-      .pg-warning-icon {
-        font-size: 18px;
-      }
-      
-      /* Modal Styles */
-      .pg-modal-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        pointer-events: auto;
-        z-index: 20000;
-      }
-      .pg-modal {
-        background: white;
-        padding: 24px;
-        border-radius: 8px;
-        width: 400px;
-        max-width: 90%;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      }
-      .pg-modal-header {
-        font-size: 18px;
-        font-weight: 600;
-        margin-bottom: 16px;
-        color: #d93025;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .pg-match-list {
-        background: #f8f9fa;
-        padding: 12px;
-        border-radius: 4px;
-        margin-bottom: 20px;
-        max-height: 150px;
-        overflow-y: auto;
-        border: 1px solid #e1e4e8;
-      }
-      .pg-match-item {
-        color: #d93025;
-        font-family: monospace;
-        margin-bottom: 4px;
-        display: block;
-        padding: 4px 8px;
-        border-radius: 4px;
-        cursor: pointer;
-        transition: background 0.2s;
-      }
-      .pg-match-item:hover {
-        background: #ffebeb;
-        text-decoration: underline;
-      }
-      .pg-modal-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
-      }
-      .pg-btn {
-        padding: 8px 16px;
-        border-radius: 4px;
-        border: none;
-        cursor: pointer;
-        font-weight: 500;
-        font-size: 14px;
-        transition: background 0.2s;
-      }
-      .pg-btn-secondary {
-        background: #f1f3f4;
-        color: #3c4043;
-      }
-      .pg-btn-secondary:hover {
-        background: #e8eaed;
-      }
-      .pg-btn-primary {
-        background: #d93025;
-        color: white;
-      }
-      .pg-btn-primary:hover {
-        background: #b31412;
-      }
-      .pg-btn-text {
-        background: transparent;
-        color: #5f6368;
-      }
-      .pg-btn-text:hover {
-        color: #202124;
-      }
-    `;
-    this.shadowRoot.appendChild(style);
-  }
-
-  /**
-   * Show a non-blocking toast warning
-   * @param {string[]} matches 
-   */
-  showToast(matches) {
-    this.ensureRoot();
-
-    // Remove existing toast if any
-    const existing = this.shadowRoot.querySelector('.pg-toast');
-    if (existing) existing.remove();
-
-    if (matches.length === 0) return;
-
-    const toast = document.createElement('div');
-    toast.className = 'pg-toast';
-    toast.innerHTML = `
-      <span class="pg-warning-icon">⚠️</span>
-      <div>
-        <strong>Placeholder phrase detected:</strong>
-        <span style="color: #d93025;">"${matches[0]}"</span>
-        ${matches.length > 1 ? `<span>+${matches.length - 1} more</span>` : ''}
-      </div>
-    `;
-
-    this.shadowRoot.appendChild(toast);
-
-    // Animate in
-    requestAnimationFrame(() => toast.classList.add('visible'));
-
-    // Auto dismiss after 5 seconds
-    setTimeout(() => {
-      toast.classList.remove('visible');
-      setTimeout(() => toast.remove(), 300);
-    }, 5000);
-  }
-
-  /**
-   * Show a blocking modal
-   * @param {string[]} matches 
-   * @param {Function} onSend 
-   * @param {Function} onCancel
-   * @param {Function} onNavigate - Callback when a match is clicked
-   */
-  showModal(matches, onSend, onCancel, onNavigate) {
-    this.ensureRoot();
-
-    const overlay = document.createElement('div');
-    overlay.className = 'pg-modal-overlay';
-
-    // Create list items with data-match attribute
-    const listItems = matches.map((m, index) =>
-      `<div class="pg-match-item" data-match="${m.replace(/"/g, '&quot;')}" role="button" tabindex="0">
-                • "${m}" <span style="font-size: 11px; color: #999; margin-left: 8px;">(Click to find)</span>
-             </div>`
-    ).join('');
-
-    overlay.innerHTML = `
-      <div class="pg-modal">
-        <div class="pg-modal-header">
-          <span>⚠️</span> It looks like you still have placeholder text:
-        </div>
-        <div class="pg-match-list">
-          ${listItems}
-        </div>
-        <p style="margin-bottom: 20px; color: #5f6368;">Are you sure you want to send?</p>
-        <div class="pg-modal-actions">
-           <button class="pg-btn pg-btn-text" id="pg-send-anyway-btn">Send anyway</button>
-           <button class="pg-btn pg-btn-primary" id="pg-review-btn">Review message</button>
-        </div>
-      </div>
-    `;
-
-    this.shadowRoot.appendChild(overlay);
-
-    // Bind events
-    overlay.querySelector('#pg-review-btn').onclick = () => {
-      overlay.remove();
-      onCancel();
-    };
-
-    overlay.querySelector('#pg-send-anyway-btn').onclick = () => {
-      overlay.remove();
-      onSend();
-    };
-
-    // Bind click events for navigation
-    const items = overlay.querySelectorAll('.pg-match-item');
-    items.forEach(item => {
-      item.onclick = (e) => {
-        const text = item.getAttribute('data-match');
-        if (onNavigate) {
-          // Remove the overlay FIRST to allow focus to return to the document
-          overlay.remove();
-
-          // Small delay to allow browser to process focus change/overlay removal
-          setTimeout(() => {
-            onNavigate(text);
-          }, 50);
-        }
-      };
-    });
-  }
-}
-
-window.PlaceholderUI = PlaceholderUI;
+  root.PGReviewUI=ReviewUI;
+})(globalThis);

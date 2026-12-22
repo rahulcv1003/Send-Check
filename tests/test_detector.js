@@ -1,68 +1,37 @@
-const { PlaceholderDetector } = require('../src/core/detector.js');
-
-const detector = new PlaceholderDetector();
-
-const testCases = [
-    { text: "This is a clean email.", expected: 0 },
-    // 1. Insert/Add
-    { text: "Please insert your name here.", expected: 1 },
-    { text: "Insert date here: ", expected: 1 },
-    { text: "Can you insert link here?", expected: 1 },
-    // 2. Replace/Update
-    { text: "Replace with your name.", expected: 1 },
-    { text: "update this before sending please", expected: 1 },
-    { text: "Will update this later.", expected: 1 },
-    // 3. Edit/Modify
-    { text: "Edit as needed.", expected: 1 },
-    { text: "Modify based on your requirements.", expected: 1 },
-    // 4. Add Missing Info
-    { text: "Add your signature at the bottom.", expected: 1 },
-    // 5. Update Later
-    { text: "Value is TBD.", expected: 1 },
-    { text: "This is dummy text.", expected: 1 },
-    // 6. Common Template Placeholders
-    { text: "Hello [NAME],", expected: 1 },
-    { text: "Contact: [PHONE]", expected: 1 },
-    { text: "Your code is {custom field}", expected: 1 }, // Regex
-    { text: "Dear <YOUR NAME>", expected: 1 },
-    // 7. AI Instructions
-    { text: "Feel free to adjust this.", expected: 1 },
-    { text: "Double-check this section.", expected: 1 },
-    // 8. Missing Data
-    { text: "Status: Pending revision", expected: 1 },
-    // 9. Reminders
-    { text: "Check this before sending.", expected: 1 },
-    // 10. Fix Me
-    { text: "fix this error", expected: 1 },
-    // 11. Hidden items
-    { text: "enter password to continue", expected: 1 },
-
-    // Multiple matches
-    { text: "Insert name and replace phone number", expected: 2 },
-
-    // Case sensitivity
-    { text: "INSERT YOUR ADDRESS", expected: 1 }
-];
-
-console.log("Running Detector Tests...\n");
-
-let passed = 0;
-let failed = 0;
-
-testCases.forEach((tc, i) => {
-    const matches = detector.check(tc.text);
-    const success = matches.length === tc.expected || (matches.length > 0 && tc.expected > 0);
-
-    if (success) {
-        // console.log(`Test ${i + 1} PASSED: "${tc.text}" -> Found: ${matches.join(', ')}`);
-        passed++;
-    } else {
-        console.error(`Test ${i + 1} FAILED: "${tc.text}"`);
-        console.error(`  Expected ${tc.expected} matches, found ${matches.length}: ${JSON.stringify(matches)}`);
-        failed++;
-    }
-});
-
-console.log(`\nResults: ${passed} Passed, ${failed} Failed.`);
-
-if (failed > 0) process.exit(1);
+const assert=require('node:assert/strict');
+const {scan,blocks,MAX_TEXT}=require('../src/core/detector');
+let count=0;
+function check(name,body,expected,settings={},subject=''){
+  const r=scan({body,subject},settings);
+  assert.deepEqual(r.findings.map(f=>[f.text,f.severity,f.field]),expected.map(x=>[x[0],x[1]||'high',x[2]||'body']),name);
+  for(const f of r.findings)assert.equal(({body,subject})[f.field].slice(f.start,f.end),f.text,name+' range');
+  count++;
+}
+check('D01','Hi [NAME],',[['[NAME]']]);
+check('D02','[LINK]',[['[LINK]']]);
+check('D03','Dear [RECIPIENT], see [FILE] at [URL].',[['[RECIPIENT]'],['[FILE]'],['[URL]']]);
+check('D04','Hi {{first_name}},',[['{{first_name}}']]);
+check('D05','Contact: <EMAIL>',[['<EMAIL>']]);
+check('D06','Hi [NAME], [NAME].',[['[NAME]'],['[NAME]']]);
+check('D07','Hi [NAME],\nDate: [DATE]\nAmount: [AMOUNT]',[['[NAME]'],['[DATE]'],['[AMOUNT]']]);
+check('D08','INSERT LINK HERE',[['INSERT LINK HERE']]);
+check('D09','Please insert your name here.',[['insert your name here']]);
+for(const text of ['TBD','Deadline: TBC','TODO','Amount: ₹____']) check(text,text,[[text.match(/TBD|TBC|TODO|____/)[0],'medium']]);
+for(const text of ['The payout request is pending approval.','Please update the link in the shared document.','Can you check this before tomorrow?', "Let's confirm details tomorrow.",'Feel free to adjust the schedule.','Refer to ticket ATODO-51.','Use payload {"status":"ok"}.','The issue is in [Payment timeline].','Send the final report once approved.','We need to enter password to continue.','Please fix this issue.','Hi, thanks.','',null,'OK'])check('clean: '+text,text,[]);
+check('D21','Example: \x60[NAME]\x60',[]);
+check('fenced example','Examples:\n\x60\x60\x60js\n[NAME]\n\x60\x60\x60\nSee [LINK]',[['[LINK]']]);
+check('D23','Complete message',[['[Company Name]','high','subject']],{},'[Company Name] — Application');
+check('D24','🙂 café ₹\u00a0[LINK]',[['[LINK]']]);
+check('D27','Use launch code.',[['launch code','medium']],{customPhrases:['launch code','LAUNCH CODE']});
+check('ignore exact','Use launch code.',[],{customPhrases:['launch code'],ignorePhrases:['launch code']});
+check('literal regex','Use a+b.',[['a+b','high']],{customPhrases:['a+b'],customSeverity:'high'});
+check('D28','{<b>example</b>}',[['{<b>example</b>}','medium']],{customPhrases:['{<b>example</b>}']});
+check('D30','Please insert link in the document.',[['insert link','medium']]);
+check('unicode field','[COMPANY\u00a0NAME]',[['[COMPANY\u00a0NAME]']]);
+assert.equal(scan({body:'['.repeat(MAX_TEXT+1)}).partial,true);count++;
+assert.equal(scan({body:'[NAME] '.repeat(300)}).partial,true);count++;
+assert.equal(blocks(scan({body:'TBD'})),false);assert.equal(blocks(scan({body:'TBD'}),{mode:'strict'}),true);count++;
+assert.equal(blocks(scan({body:'[NAME]'})),true);count++;
+const repeated=scan({body:'[NAME] [NAME]'}).findings;assert.deepEqual(repeated.map(f=>f.start),[0,7]);count++;
+check('medium overlap cannot mask high','Please insert link here',[['insert link here']],{customPhrases:['please insert link']});
+console.log(count+' detector regression cases passed.');
