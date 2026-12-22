@@ -1,6 +1,6 @@
 # Placeholder Guard launch film
 
-A 44-second 16:9 motion-design film. Visuals use a fictional application draft and a faithful reconstruction of our own review interface; no personal messages are shown. The soundtrack is original synthesized instrumental music. Voiceover is optional: add a mono/stereo PCM 16-bit WAV, aligned to the six scene windows, as `dist/video/narration.wav` before rendering. For the final release, record the script conversationally, leaving natural pauses. Do not substitute a robotic voice.
+A 44-second 16:9 motion-design film. Visuals use a fictional application draft and a faithful reconstruction of our own review interface; no personal messages are shown. The soundtrack is original synthesized instrumental music. Voiceover is optional: add a mono/stereo PCM 16-bit WAV, aligned to the six scene windows, as `dist/video/narration.wav` before rendering. The narrated cut uses the open Kokoro neural model (Heart, American English), rendered through Rescroll. The six phrases are aligned without time stretching using `node video/align-voice.cjs dist/video/heart-raw.wav dist/video/narration.wav`. The generated WAV is not a human recording.
 
 | Time | Narration |
 |---|---|
