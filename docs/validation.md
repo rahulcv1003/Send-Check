@@ -1,4 +1,4 @@
-# Validation - v1.1.0 candidate
+# Validation — v1.1.0 candidate
 
 Baseline: local 6780f94; reviewed GitHub master 24d8103 (README-only difference). Existing test script reported 24/24 under permissive assertions. New tests assert exact findings, confidence, fields and offsets.
 
@@ -28,7 +28,7 @@ Baseline: local 6780f94; reviewed GitHub master 24d8103 (README-only difference)
 
 Run `npm test`, `npm run benchmark`, `npm run build:demo` and `npm run package`. Validate the unpacked extension in an authorized test Chrome profile, then use controlled fictional drafts before making platform support claims.
 
-## Local execution evidence - December 22, 2026
+## Local execution evidence — December 22, 2026
 
 - Node v24.11.1 / Windows / Intel Core i5-1334U. Detector and review tests, adapter doubles, manifest/syntax validation, demo build and ZIP packaging run locally.
 - First benchmark (100 timed scans per size, 10 warmups): 2,000 characters p95 0.21 ms; 20,000 p95 4.26 ms; 50,000 p95 6.91 ms. Synthetic repeated text; excludes UI and browser overhead.
@@ -54,7 +54,11 @@ Run `npm test`, `npm run benchmark`, `npm run build:demo` and `npm run package`.
 ## Product film and portfolio presentation - December 22, 2026
 
 - The 44-second product film is published on GitHub Pages, with a neural English voiceover, original music and on-screen captions. It illustrates fictional drafts; it does not show or disclose actual personal messages.
-- Video validation decoded 1,320 frames at 1280 x 720 / 30 fps and confirmed a full audio track with no clipping. Browser playback was verified on the published page.
+- Video validation decoded 1,320 frames at 1280 × 720 / 30 fps and confirmed a full audio track with no clipping. Browser playback was verified on the published page.
 - This product film is explanatory evidence, not an additional live-platform test. No broader compatibility claims follow from it.
 - The product case-study page describes the verified scope, alternatives, trade-offs and proposed user-validation plan. Rebuilding the site and rerunning the extension regression suite passed.
+
+## Revised film
+
+The revised edit uses captured browser demo states: two findings, the actual review dialog and a clean simulated send. The script is a shorter conversational narration using the Kokoro Fable voice. No live messages or personal data are shown.
 

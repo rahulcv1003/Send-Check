@@ -4,11 +4,11 @@ Catch unfinished template fields and drafting instructions before sending a mess
 
 ## Product film and case study
 
-[![Watch the 44-second narrated Placeholder Guard product film](https://rahulcv1003.github.io/placeholder-guard/product-demo-cover.png)](https://rahulcv1003.github.io/placeholder-guard/#film)
+[![Watch the 44-second narrated Placeholder Guard product film](https://rahulcv1003.github.io/placeholder-guard/product-demo-cover.png?v=2)](https://rahulcv1003.github.io/placeholder-guard/#film)
 
-**[Explore the product case study](https://rahulcv1003.github.io/placeholder-guard/)** | [Watch or download the video](https://rahulcv1003.github.io/placeholder-guard/product-demo.mp4) | [Try the interactive check](https://rahulcv1003.github.io/placeholder-guard/#demo)
+**[Explore the product case study](https://rahulcv1003.github.io/placeholder-guard/)** | [Watch or download the video](https://rahulcv1003.github.io/placeholder-guard/product-demo.mp4?v=2) | [Try the interactive check](https://rahulcv1003.github.io/placeholder-guard/#demo)
 
-The standalone page explains the problem, target use cases, product decisions and trade-offs, platform coverage, validation and installation. The video uses fictional content and a neural English narration.
+The standalone page explains the problem, target use cases, product decisions and trade-offs, platform coverage, validation and installation. The 44-second video shows the working interactive detector and review UI with fictional drafts, an edited neural English voiceover and optional captions.
 
 ## Try it
 

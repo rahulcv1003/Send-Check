@@ -1,9 +1,33 @@
 [
-  {"seconds":7.5,"line":"You've written the perfect email. All it takes is one forgotten name to turn it into an awkward moment."},
-  {"seconds":7.0,"line":"Meet Placeholder Guard. A small Chrome extension that checks your draft before you send."},
-  {"seconds":9.0,"line":"It spots unfinished names, links and drafting instructions, then pauses the send and tells you what needs attention."},
-  {"seconds":7.5,"line":"Go back, fix the detail, and send as usual. Or explicitly review and retry an intentional placeholder."},
-  {"seconds":7.0,"line":"Use it on Gmail and WhatsApp Web. Choose Balanced or Strict. Your drafts stay in your browser."},
-  {"seconds":6.0,"line":"One small check. One less awkward message. Try Placeholder Guard."}
+  {
+    "start": 0,
+    "end": 5.1,
+    "visual": "Real draft detail"
+  },
+  {
+    "start": 5.1,
+    "end": 13.3,
+    "visual": "Actual interactive composer and simulated send"
+  },
+  {
+    "start": 13.3,
+    "end": 22,
+    "visual": "Actual review dialog"
+  },
+  {
+    "start": 22,
+    "end": 28,
+    "visual": "Corrected draft and simulated send result"
+  },
+  {
+    "start": 28,
+    "end": 37.2,
+    "visual": "Supported platforms and local processing"
+  },
+  {
+    "start": 37.2,
+    "end": 44,
+    "visual": "Product link"
+  }
 ]
 
