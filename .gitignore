@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.browser-profile/
+.test-output/
+*.log
+.env
+.env.*

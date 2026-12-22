@@ -1,30 +1,8 @@
-// Saves options to chrome.storage
-function saveOptions() {
-    const customPhrases = document.getElementById('custom-phrases').value
-        .split('\n')
-        .map(s => s.trim())
-        .filter(s => s.length > 0);
-
-    chrome.storage.sync.set({
-        customPhrases: customPhrases
-    }, () => {
-        const status = document.getElementById('status');
-        status.style.display = 'block';
-        setTimeout(() => {
-            status.style.display = 'none';
-        }, 2000);
-    });
-}
-
-// Restores select box and checkbox state using the preferences
-// stored in chrome.storage.
-function restoreOptions() {
-    chrome.storage.sync.get({
-        customPhrases: []
-    }, (items) => {
-        document.getElementById('custom-phrases').value = items.customPhrases.join('\n');
-    });
-}
-
-document.addEventListener('DOMContentLoaded', restoreOptions);
-document.getElementById('save').addEventListener('click', saveOptions);
+const $=id=>document.getElementById(id);let ready=false;
+function display(s){$('gmail').checked=s.sites.gmail;$('whatsapp').checked=s.sites.whatsapp;$('mode').value=s.mode;$('reminders').checked=s.reminders;$('custom').value=s.customPhrases.join('\n');$('ignore').value=s.ignorePhrases.join('\n');$('severity').value=s.customSeverity;}
+function phrases(id){const lines=$(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(lines.length>50||lines.some(x=>x.length<2||x.length>100))throw Error('Use up to 50 phrases, 2–100 characters each.');return lines;}
+function values(){return {sites:{gmail:$('gmail').checked,whatsapp:$('whatsapp').checked},mode:$('mode').value,reminders:$('reminders').checked,customPhrases:phrases('custom'),ignorePhrases:phrases('ignore'),customSeverity:$('severity').value};}
+PGSettings.load().then(s=>{display(s);ready=true;}).catch(()=>{$('status').textContent='Could not load preferences.';});
+$('save').onclick=async()=>{if(!ready)return;try{display(await PGSettings.save(values()));$('status').textContent='Saved on this device.';}catch(e){$('status').textContent=e.message||'Could not save.';}};
+$('reset').onclick=async()=>{if(!ready||!confirm('Reset local rules and site settings?'))return;try{display(await PGSettings.save(PGSettings.defaults()));$('status').textContent='Defaults restored.';}catch{$('status').textContent='Could not reset.';}};
+$('test').onclick=()=>{const out=$('results');out.replaceChildren();try{const r=PGDetector.scan({body:$('sample').value},values());for(const f of r.findings){const li=document.createElement('li');li.textContent=f.severity+' — '+f.text;out.append(li);}if(!r.findings.length||r.partial){const li=document.createElement('li');li.textContent=r.partial?'Partial check':'No findings';out.append(li);}}catch(e){out.textContent=e.message;}};
