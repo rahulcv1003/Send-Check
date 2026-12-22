@@ -17,7 +17,7 @@
     if(!settings?.sites[site]||ui.owns(e))return;
     if(e.type==='keydown'&&e.key!=='Enter')return;
     try{
-      const action=PGAdapters.intent(site,e,location.href);if(!action)return;
+      const action=PGAdapters.intent(site,e,location.href);if(!action){lastStatus='Limited: no eligible send intent matched';return;}
       const {context,kind}=action,draft=PGAdapters.read(context);if(!draft){lastStatus='Limited: draft unavailable';invalidate();return;}
       if(permit.consume(context,draft,kind)){lastStatus='Native retry authorized';invalidate();return;}
       const result=PGDetector.scan(draft,settings);
@@ -40,6 +40,7 @@
       e.preventDefault();e.stopImmediatePropagation();
     }catch{lastStatus='Limited: check unavailable';cancelReview();}
   }
-  document.addEventListener('click',handle,true);document.addEventListener('keydown',handle,true);
+  // Register on window at document_start, before page document-level handlers.
+  window.addEventListener('click',handle,true);window.addEventListener('keydown',handle,true);
   chrome.runtime.onMessage.addListener((msg,sender,reply)=>{if(sender.id===chrome.runtime.id&&msg?.type==='pg-status')reply({site,enabled:!!settings?.sites[site],status:settings?lastStatus:'Settings unavailable'});});
 })();

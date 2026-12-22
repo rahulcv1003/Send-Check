@@ -20,8 +20,8 @@ Catch unfinished template fields and drafting instructions before sending a mess
 
 | Platform | Candidate scope | Verification |
 |---|---|---|
-| Gmail | English compose dialog; subject/body; Send click and Ctrl/Cmd+Enter candidates | Experimental, opt-in; live testing pending |
-| WhatsApp Web | Main text footer; Send click and Enter candidates | Experimental, opt-in; live testing pending |
+| Gmail | English compose dialog; subject/body; Send click and Ctrl/Cmd+Enter candidates | Experimental, opt-in; live click QA failed; retest pending |
+| WhatsApp Web | Main text footer; Send click and Enter candidates | Experimental, opt-in; live click QA failed; retest pending |
 | Zoho Mail, other sites | None | Removed broad fallback |
 | Scheduled sends, inline replies, media, programmatic actions | None promised | Unverified |
 
