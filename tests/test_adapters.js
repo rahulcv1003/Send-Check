@@ -20,8 +20,11 @@ assert.equal(A.intent('gmail',{type:'keydown',target:a.e,key:'Enter',ctrlKey:tru
 assert.equal(A.intent('gmail',{type:'keydown',target:a.e,key:'Enter',ctrlKey:true,isComposing:true,cancelable:true,isTrusted:true},'route'),null);
 assert.equal(A.intent('gmail',{type:'keydown',target:a.e,key:'Enter',ctrlKey:true,repeat:true,cancelable:true,isTrusted:true},'route'),null);
 assert.equal(A.context('zoho',a.e,'route'),null);
+const live=fixture('[NAME]');live.b.attrs['data-tooltip']='Send \u202A(Ctrl-Enter)\u202C';live.b.attrs['aria-label']=live.b.attrs['data-tooltip'];
+assert.equal(A.intent('gmail',click(live.b),'route').context.editor,live.e);
+live.b.attrs['data-tooltip']='Send later';assert.equal(A.intent('gmail',click(live.b),'route'),null);
 const original=a.r.querySelectorAll;a.r.querySelectorAll=s=>s.includes('contenteditable')?[a.e,b.e]:original(s);
 assert.equal(A.intent('gmail',click(a.b),'route'),null);
 a.r.querySelectorAll=original;a.e.isConnected=false;assert.equal(A.context('gmail',a.b,'route'),null);
 const search=element({},'[NAME]');search.closest=()=>null;assert.equal(A.context('gmail',search,'route'),null);
-console.log('13 synthetic adapter assertions passed (DOM doubles, not browser E2E).');
+console.log('15 synthetic adapter assertions passed (DOM doubles, not browser E2E).');

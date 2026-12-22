@@ -1,8 +1,10 @@
 /* Deliberately narrow English-locale selectors. No document-wide draft fallback. */
 (function(root){
   'use strict';
+  // Gmail embeds directional marks around localized shortcut hints.
+  const sendLabel=b=>(b.getAttribute('data-tooltip')||b.getAttribute('aria-label')||b.textContent||'').replace(/\p{Bidi_Control}/gu,'').trim();
   const specs={
-    gmail:{root:'[role="dialog"]',editor:'[contenteditable="true"][aria-label="Message Body"]',subject:'input[name="subjectbox"]',button:'button,[role="button"]',send:b=>/^(send)(?:\s*\([^)]*\))?$/i.test((b.getAttribute('data-tooltip')||b.getAttribute('aria-label')||b.textContent||'').trim()),quote:'.gmail_quote,.gmail_signature,blockquote',shortcut:e=>(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey},
+    gmail:{root:'[role="dialog"]',editor:'[contenteditable="true"][aria-label="Message Body"]',subject:'input[name="subjectbox"]',button:'button,[role="button"]',send:b=>/^(send)(?:\s*\([^)]*\))?$/i.test(sendLabel(b)),quote:'.gmail_quote,.gmail_signature,blockquote',shortcut:e=>(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey},
     whatsapp:{root:'#main footer',editor:'[contenteditable="true"][role="textbox"]',subject:null,button:'button,[role="button"]',send:b=>/^send$/i.test((b.getAttribute('aria-label')||b.getAttribute('title')||'').trim())||!!b.querySelector('[data-icon="send"]'),quote:'[data-quoted-message]',shortcut:e=>!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey}
   };
   const visible=el=>!!el&&el.isConnected&&!el.hidden&&el.getAttribute('aria-hidden')!=='true'&&(!el.getClientRects||el.getClientRects().length>0);
