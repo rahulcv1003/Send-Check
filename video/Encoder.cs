@@ -75,7 +75,7 @@ internal sealed class Encoder : IDisposable
         Pair(media, "c459a2e8-3d2c-4e44-b132-fee5156c7bb0", fps, 1);
         Pair(media, "c6376a1e-8d0a-4027-be45-6d9a0ad39bb6", 1, 1);
         IntValue(media, "e2724bb8-e676-4806-b4b2-a8d6efb44ccd", 2);
-        if (encoded) IntValue(media, "20332624-fb0d-4d9e-bd0d-cbf6786c102e", width >= 1920 ? 900000 : 3500000);
+        if (encoded) IntValue(media, "20332624-fb0d-4d9e-bd0d-cbf6786c102e", width >= 1920 ? 1800000 : 3500000);
         else IntValue(media, "644b4e48-1e02-4516-b0eb-c01ca9d49ac6", width);
         return media;
     }

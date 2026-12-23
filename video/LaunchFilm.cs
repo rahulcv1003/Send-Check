@@ -11,7 +11,7 @@ internal static class LaunchFilm {
  static readonly int Frames=(int)Math.Round(26*Bar*Fps);
  static readonly Color Stage=Color.FromArgb(15,18,24), White=Color.FromArgb(251,252,252), Ink=Color.FromArgb(23,30,42), Sub=Color.FromArgb(111,124,142), Soft=Color.FromArgb(226,231,239), Blue=Color.FromArgb(81,145,247), DeepBlue=Color.FromArgb(25,59,102), Amber=Color.FromArgb(222,96,41), Lime=Color.FromArgb(177,236,137), Modal=Color.FromArgb(23,34,53), Row=Color.FromArgb(45,60,83);
  static readonly Font Hero=new Font("Segoe UI",70,FontStyle.Bold,GraphicsUnit.Pixel), XL=new Font("Segoe UI",52,FontStyle.Bold,GraphicsUnit.Pixel), L=new Font("Segoe UI",34,FontStyle.Bold,GraphicsUnit.Pixel), M=new Font("Segoe UI",25,FontStyle.Regular,GraphicsUnit.Pixel), MB=new Font("Segoe UI",25,FontStyle.Bold,GraphicsUnit.Pixel), SM=new Font("Segoe UI",18,FontStyle.Regular,GraphicsUnit.Pixel), SB=new Font("Segoe UI",18,FontStyle.Bold,GraphicsUnit.Pixel), XS=new Font("Segoe UI",14,FontStyle.Regular,GraphicsUnit.Pixel), Mono=new Font("Consolas",22,FontStyle.Bold,GraphicsUnit.Pixel);
- static Bitmap Icon; static readonly byte[] Video=new byte[W*H*3/2], AudioBytes=new byte[S*4];
+ static Bitmap Icon; static short[] Narration; static double Duck=1; static readonly byte[] Video=new byte[W*H*3/2], AudioBytes=new byte[S*4];
  static float C(double x){return (float)Math.Max(0,Math.Min(1,x));}
  static float Ease(double x){float q=C(x);return q*q*(3-2*q);}
  static float P(double t,double a,double b){return Ease((t-a)/(b-a));}
@@ -142,6 +142,11 @@ internal static class LaunchFilm {
  static readonly int[] Roots={0,0,5,3};
  static readonly int[] Chord={57,60,64,67};
  static double Hit(double t,double when,double duration=0.11){double q=t-when;if(q<0||q>duration)return 0;return Env(q,.028,.001)*(.72*Osc(960,q)+.25*Osc(1920,q))*.13;}
+ static void LoadNarration(string path){
+   byte[] data=File.ReadAllBytes(path); int offset=12;
+   while(offset+8<=data.Length){int len=BitConverter.ToInt32(data,offset+4);if(System.Text.Encoding.ASCII.GetString(data,offset,4)=="data"){Narration=new short[len/2];Buffer.BlockCopy(data,offset+8,Narration,0,len);return;}offset+=8+len+(len&1);}
+   throw new InvalidDataException("No narration PCM chunk");
+ }
  static void Audio(int frame){
    for(int i=0;i<S;i++){
      long sample=(long)frame*S+i;double t=sample/48000.0,phase=t/Beat;int b=(int)phase,bar=b/4,step=(int)(phase*4),sub=step%16;double beatLocal=t-b*Beat,stepLocal=t-step*Beat/4;
@@ -160,17 +165,21 @@ internal static class LaunchFilm {
      // Rhythmic UI ticks, warning and clean-send accent, all generated in-house.
      click=Hit(t,2.30)+Hit(t,4.22)+Hit(t,10.714)+Hit(t,17.45)+Hit(t,20.08)+Hit(t,22.40)+Hit(t,26.4)+Hit(t,30.0)+Hit(t,38.57);
      double resolve=t-30;if(resolve>=0&&resolve<.65){click+=.11*(Osc(660,resolve)+.5*Osc(990,resolve))*Env(resolve,.16);}
-     double music=(bar<2?.72:1)*breakGain*endGain;
+     double narration=0;
+     if(Narration!=null){int ni=(int)(sample/2);if(ni<Narration.Length){narration=Narration[ni]/32768.0; if(sample%2!=0&&ni+1<Narration.Length)narration=(narration+Narration[ni+1]/32768.0)*.5;}}
+     // The existing score stays intact. Smooth side-chain ducking preserves the groove under speech.
+     double target=Math.Abs(narration)>.015?.26:1.0; Duck+=(target-Duck)*(target<Duck?.003:.00012);
+     double music=(bar<2?.72:1)*breakGain*endGain*Duck;
      if(bar>=24){kick=0;clap=0;hat*=.5;keys*=.35;}
-     for(int channel=0;channel<2;channel++){double v=music*(kick+clap*(channel==0?.90:1.08)+bass+hat*(channel==0?.78:1.20)+keys*(channel==0?1.12:.82)+hook*(channel==0?.8:1.18))+click;v=.84*Math.Tanh(v*1.15);short val=(short)(v*32767);int k=i*4+channel*2;AudioBytes[k]=(byte)val;AudioBytes[k+1]=(byte)(val>>8);}
+     for(int channel=0;channel<2;channel++){double v=music*(kick+clap*(channel==0?.90:1.08)+bass+hat*(channel==0?.78:1.20)+keys*(channel==0?1.12:.82)+hook*(channel==0?.8:1.18))+click*(.5+.5*Duck)+narration*1.5;v=.88*Math.Tanh(v*1.12);short val=(short)(v*32767);int k=i*4+channel*2;AudioBytes[k]=(byte)val;AudioBytes[k+1]=(byte)(val>>8);}
    }
  }
  static unsafe byte Y(byte* c){return (byte)(((47*c[2]+157*c[1]+16*c[0]+128)>>8)+16);}
  static unsafe void Pixels(Bitmap bitmap){var d=bitmap.LockBits(new Rectangle(0,0,W,H),ImageLockMode.ReadOnly,PixelFormat.Format32bppRgb);try{byte* start=(byte*)d.Scan0;fixed(byte* output=Video)for(int y=0;y<H;y+=2){byte* a=start+y*d.Stride;byte* b=a+d.Stride;byte* l=output+y*W;byte* c=output+W*H+y/2*W;for(int x=0;x<W;x+=2){int k=x*4;l[x]=Y(a+k);l[x+1]=Y(a+k+4);l[x+W]=Y(b+k);l[x+W+1]=Y(b+k+4);int r=(a[k+2]+a[k+6]+b[k+2]+b[k+6])/4,g=(a[k+1]+a[k+5]+b[k+1]+b[k+5])/4,bl=(a[k]+a[k+4]+b[k]+b[k+4])/4;c[x]=(byte)(((-26*r-87*g+112*bl+128)>>8)+128);c[x+1]=(byte)(((112*r-102*g-10*bl+128)>>8)+128);}}}finally{bitmap.UnlockBits(d);}}
  static int Main(string[] a){string dir=a[0];Icon=new Bitmap(a[1]);using(var bm=new Bitmap(W,H,PixelFormat.Format32bppRgb)){
    double[] shots={1.8,3.5,6.8,10.3,12.5,15.4,18.2,20.1,24.6,27.7,30.8,35.5,40,46.8,53.8};foreach(double t in shots){using(var g=Graphics.FromImage(bm))Draw(g,t);bm.Save(Path.Combine(dir,"launch-shot-"+t.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+".png"));}
-   using(var g=Graphics.FromImage(bm))Draw(g,53.8);bm.Save(Path.Combine(dir,"cover-v3.png"));if(a.Length>2)return 0;
-   using(var enc=new Encoder(Path.Combine(dir,"Placeholder_Guard_Launch_V3.mp4"),W,H,Fps)){for(int f=0;f<Frames;f++){using(var g=Graphics.FromImage(bm))Draw(g,f/(double)Fps);Pixels(bm);Audio(f);long start=f*10000000L/Fps,duration=(f+1)*10000000L/Fps-start;enc.Write(true,Video,start,duration);enc.Write(false,AudioBytes,start,duration);if(f%180==0)Console.WriteLine("Encoded "+f/(double)Fps+" s / "+Frames/(double)Fps+" s");}}
+   using(var g=Graphics.FromImage(bm))Draw(g,53.8);bm.Save(Path.Combine(dir,"cover-v3.png"));if(a.Length>2 && a[2]=="preview")return 0; if(a.Length>2)LoadNarration(a[2]);
+   using(var enc=new Encoder(Path.Combine(dir,Narration==null?"Placeholder_Guard_Launch_V3.mp4":"Placeholder_Guard_Launch_V4.mp4"),W,H,Fps)){for(int f=0;f<Frames;f++){using(var g=Graphics.FromImage(bm))Draw(g,f/(double)Fps);Pixels(bm);Audio(f);long start=f*10000000L/Fps,duration=(f+1)*10000000L/Fps-start;enc.Write(true,Video,start,duration);enc.Write(false,AudioBytes,start,duration);if(f%180==0)Console.WriteLine("Encoded "+f/(double)Fps+" s / "+Frames/(double)Fps+" s");}}
  }Icon.Dispose();Console.WriteLine("Rendered "+Frames+" frames; "+Frames/(double)Fps+" seconds.");return 0;}
 }
 
