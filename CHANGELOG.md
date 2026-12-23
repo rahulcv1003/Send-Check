@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Catches job application fields such as [Hiring Manager], [Job Title] and [Position], any [your ...] or [insert ...], [Date/Time], and XXX.
+- Strict mode also stops on any other bracketed phrase of one to four words. Links, code, [1] and [sic] are left alone.
+- 23 new detector cases, 67 in total. Not yet tested live on Gmail or WhatsApp Web.
+
 ## 1.1.0 — experimental candidate
 
 - Confidence-based structured detector, bounded matching, original offsets, personal literals and exceptions.
