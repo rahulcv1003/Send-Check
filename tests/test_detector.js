@@ -34,4 +34,15 @@ assert.equal(blocks(scan({body:'TBD'})),false);assert.equal(blocks(scan({body:'T
 assert.equal(blocks(scan({body:'[NAME]'})),true);count++;
 const repeated=scan({body:'[NAME] [NAME]'}).findings;assert.deepEqual(repeated.map(f=>f.start),[0,7]);count++;
 check('medium overlap cannot mask high','Please insert link here',[['insert link here']],{customPhrases:['please insert link']});
+// Job applications: the first use case on the demo page.
+check('job subject and body','Hi [Hiring Manager], I would love to join [Your Company] as [Position].',[['[Job Title]','high','subject'],['[Hiring Manager]'],['[Your Company]'],['[Position]']],{},'Application - [Job Title]');
+for(const text of ['[Recruiter Name]','[Role Name]','[your phone number]','[Date/Time]','{{Hiring Manager}}','[insert role]'])check('field: '+text,'Text '+text+' here',[[text]]);
+check('XXX','My notice period is XXX days.',[['XXX','medium']]);
+for(const text of ['Card XXXX-XXXX-1234','Account XXXX1234','Size XXXL'])check('masked: '+text,text,[]);
+const strict={mode:'strict'};
+check('strict bracket','Our work at [Client Alpha] went live.',[['[Client Alpha]','medium']],strict);
+check('balanced leaves it','Our work at [Client Alpha] went live.',[]);
+check('strict keeps high','Hi [NAME]',[['[NAME]']],strict);
+for(const text of ['As shown in [1] and [12].','- [x] done','He said "there [sic] car".','[EXT] Invoice','See [ABC-12].','Read [the notes](https://a.test).','Use `[Client Alpha]` here.','[this is a longer aside in brackets]'])check('strict clean: '+text,text,[],strict);
+assert.equal(blocks(scan({body:'[Client Alpha]'},strict),strict),true);assert.equal(blocks(scan({body:'[Client Alpha]'})),false);count++;
 console.log(count+' detector regression cases passed.');
