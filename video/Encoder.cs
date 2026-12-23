@@ -117,6 +117,30 @@ internal sealed class Encoder : IDisposable
         }
     }
 
+    // Remux an existing H.264 track without transcoding; encode only new PCM audio.
+    public Encoder(string path, IntPtr nativeVideo)
+    {
+        Check(MFStartup(0x00020070, 0));
+        Check(MFCreateSinkWriterFromURL(path, IntPtr.Zero, IntPtr.Zero, out writer));
+        IntPtr audioOut = AudioType(true), audioIn = AudioType(false);
+        try
+        {
+            Check(Slot<AddStream>(writer, 3)(writer, nativeVideo, out videoIndex));
+            Check(Slot<AddStream>(writer, 3)(writer, audioOut, out audioIndex));
+            Check(Slot<SetInput>(writer, 4)(writer, videoIndex, nativeVideo, IntPtr.Zero));
+            Check(Slot<SetInput>(writer, 4)(writer, audioIndex, audioIn, IntPtr.Zero));
+            Check(Slot<Simple>(writer, 5)(writer));
+        }
+        finally { Marshal.Release(audioOut); Marshal.Release(audioIn); }
+    }
+
+    public void WriteNativeVideo(IntPtr sample)
+    {
+        Check(Slot<WriteSample>(writer, 6)(writer, videoIndex, sample));
+    }
+
+    internal static IntPtr StereoPcmType() { return AudioType(false); }
+
     public void Write(bool video, byte[] bytes, long time, long duration)
     {
         IntPtr sample;
@@ -152,4 +176,3 @@ internal sealed class Encoder : IDisposable
         }
     }
 }
-

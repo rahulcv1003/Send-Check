@@ -1,4 +1,4 @@
-# Validation - v1.1.0 candidate
+# Validation — v1.1.0 candidate
 
 Baseline: local 6780f94; reviewed GitHub master 24d8103 (README-only difference). Existing test script reported 24/24 under permissive assertions. New tests assert exact findings, confidence, fields and offsets.
 
@@ -28,7 +28,7 @@ Baseline: local 6780f94; reviewed GitHub master 24d8103 (README-only difference)
 
 Run `npm test`, `npm run benchmark`, `npm run build:demo` and `npm run package`. Validate the unpacked extension in an authorized test Chrome profile, then use controlled fictional drafts before making platform support claims.
 
-## Local execution evidence - December 22, 2026
+## Local execution evidence — December 22, 2026
 
 - Node v24.11.1 / Windows / Intel Core i5-1334U. Detector and review tests, adapter doubles, manifest/syntax validation, demo build and ZIP packaging run locally.
 - First benchmark (100 timed scans per size, 10 warmups): 2,000 characters p95 0.21 ms; 20,000 p95 4.26 ms; 50,000 p95 6.91 ms. Synthetic repeated text; excludes UI and browser overhead.
@@ -54,7 +54,7 @@ Run `npm test`, `npm run benchmark`, `npm run build:demo` and `npm run package`.
 ## Product film and portfolio presentation - December 22, 2026
 
 - The 44-second product film is published on GitHub Pages, with a neural English voiceover, original music and on-screen captions. It illustrates fictional drafts; it does not show or disclose actual personal messages.
-- Video validation decoded 1,320 frames at 1280 x 720 / 30 fps and confirmed a full audio track with no clipping. Browser playback was verified on the published page.
+- Video validation decoded 1,320 frames at 1280 × 720 / 30 fps and confirmed a full audio track with no clipping. Browser playback was verified on the published page.
 - This product film is explanatory evidence, not an additional live-platform test. No broader compatibility claims follow from it.
 - The product case-study page describes the verified scope, alternatives, trade-offs and proposed user-validation plan. Rebuilding the site and rerunning the extension regression suite passed.
 
@@ -69,3 +69,6 @@ The initial 56-second cut was an animated reconstruction using fictional message
 ## Narrated launch film - December 23, 2026
 
 The 55.7-second cut retains the same animation and original soundtrack, with seven conversational Kokoro Bella voice cues aligned to the illustrated interaction and optional English captions. The score is smoothly attenuated during speech; the narration is not a human recording. The encoder target increased from 0.9 to 1.8 Mbps. The new MP4 is 9,731,056 bytes and decodes all 1,671 video frames at 1920 x 1080 / 30 fps. The complete decoded audio has a peak of 25,843 out of 32,767 and RMS of 4,114. No clipping was detected. A comparison against the exact uncompressed rendered frames at 11 times found mean luminance RMSE decreased from 2.599 to 1.641, with six frames improved, four unchanged and one slightly worse. This is a sampled fidelity check, not a perceptual quality guarantee. The detector regression suite and standalone demo build passed; product scope and live-platform verification are unchanged.
+## Soundtrack-only revision - December 23, 2026
+
+V5 replaces only the original music with an excerpt of Funky Chunk (Kevin MacLeod, CC BY 4.0), faded and ducked under the same aligned narration. H.264 sample SHA-256 is identical before and after remux (37CB48489F347E7E88E47B75E1A57CD94B5B35BE0444C61C60FA1068753B06DD). The updated 9,730,515-byte MP4 decodes all 1,671 original video frames at 1920 x 1080 / 30 fps, with full 48 kHz stereo audio, peak 25,918/32,767 and RMS 3,832; no digital clipping detected. Narration timing and captions remain unchanged. This is a technical validation, not a subjective listening assessment.

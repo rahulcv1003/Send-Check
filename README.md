@@ -6,9 +6,9 @@ Catch unfinished template fields and drafting instructions before sending a mess
 
 [![Watch the 56-second narrated Placeholder Guard product film](https://rahulcv1003.github.io/placeholder-guard/product-demo-cover.png?v=4)](https://rahulcv1003.github.io/placeholder-guard/#film)
 
-**[Explore the product case study](https://rahulcv1003.github.io/placeholder-guard/)** | [Watch or download the video](https://rahulcv1003.github.io/placeholder-guard/product-demo.mp4?v=4) | [Try the interactive check](https://rahulcv1003.github.io/placeholder-guard/#demo)
+**[Explore the product case study](https://rahulcv1003.github.io/placeholder-guard/)** | [Watch or download the video](https://rahulcv1003.github.io/placeholder-guard/product-demo.mp4?v=5) | [Try the interactive check](https://rahulcv1003.github.io/placeholder-guard/#demo)
 
-The standalone page explains the problem, target use cases, product decisions and trade-offs, platform coverage, validation and installation. The 56-second launch film illustrates the review and correction flow with fictional drafts, continuous motion graphics, an original funk instrumental and a scene-timed voiceover. The interactive demo separately runs the actual detector and review UI; the film does not transmit messages.
+The standalone page explains the problem, target use cases, product decisions and trade-offs, platform coverage, validation and installation. The 56-second launch film illustrates the review and correction flow with fictional drafts, continuous motion graphics, a licensed funk instrumental and a scene-timed voiceover. Music: [Funky Chunk](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500054) by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), excerpted and mixed under narration. The interactive demo separately runs the actual detector and review UI; the film does not transmit messages.
 
 ## Try it
 
@@ -58,4 +58,3 @@ See [validation](docs/validation.md), [privacy](PRIVACY.md), and [changelog](CHA
 - `scripts`: reproducible demo and package build
 
 The public demo is deployed from the static `gh-pages` branch, independently of runtime releases. Update it from `npm run build:demo`; the CI checks build the demo and extension package.
-
