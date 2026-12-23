@@ -64,5 +64,8 @@ The revised edit uses captured browser demo states: two findings, the actual rev
 
 ## Music-led launch film
 
-The current 56-second cut is an animated reconstruction using fictional messages, with a 112 BPM original instrumental score and no speech. It illustrates the actual review and user correction flow; simulated sends are explicitly indicated. The decoded MP4 contains 1,671 frames at 1920 x 1080 / 30 fps, with a complete audio stream (peak 18,139 out of 32,767; no clipping). The standalone demo build and extension regression suite passed again.
+The initial 56-second cut was an animated reconstruction using fictional messages, with a 112 BPM original instrumental score and no speech. It illustrates the actual review and user correction flow; simulated sends are explicitly indicated. The decoded MP4 contains 1,671 frames at 1920 x 1080 / 30 fps, with a complete audio stream (peak 18,139 out of 32,767; no clipping). The standalone demo build and extension regression suite passed again.
 
+## Narrated launch film - December 23, 2026
+
+The 55.7-second cut retains the same animation and original soundtrack, with seven conversational Kokoro Bella voice cues aligned to the illustrated interaction and optional English captions. The score is smoothly attenuated during speech; the narration is not a human recording. The encoder target increased from 0.9 to 1.8 Mbps. The new MP4 is 9,731,056 bytes and decodes all 1,671 video frames at 1920 x 1080 / 30 fps. The complete decoded audio has a peak of 25,843 out of 32,767 and RMS of 4,114. No clipping was detected. A comparison against the exact uncompressed rendered frames at 11 times found mean luminance RMSE decreased from 2.599 to 1.641, with six frames improved, four unchanged and one slightly worse. This is a sampled fidelity check, not a perceptual quality guarantee. The detector regression suite and standalone demo build passed; product scope and live-platform verification are unchanged.
